@@ -136,8 +136,7 @@ export default function GlobeScene<D = Record<string, unknown>>(
 
       // --- Ocean label ---
       if (datum.type === "ocean") {
-        const mat = labelMaterials.ocean(datum.label!)
-        const sprite = new THREE.Sprite(mat)
+        const sprite = new THREE.Sprite(labelMaterials.ocean(datum.label!).clone())
         const sw = 18
         const sh = 2.2
         sprite.scale.set(0, 0, 1)
@@ -154,8 +153,7 @@ export default function GlobeScene<D = Record<string, unknown>>(
 
       // --- Continent label ---
       if (datum.type === "continent") {
-        const mat = labelMaterials.continent(datum.label!)
-        const sprite = new THREE.Sprite(mat)
+        const sprite = new THREE.Sprite(labelMaterials.continent(datum.label!).clone())
         const sw = 35
         const sh = 4.5
         sprite.scale.set(0, 0, 1)
@@ -171,8 +169,7 @@ export default function GlobeScene<D = Record<string, unknown>>(
 
       // --- Country label ---
       if (datum.type === "country") {
-        const mat = labelMaterials.country(datum.label!)
-        const sprite = new THREE.Sprite(mat)
+        const sprite = new THREE.Sprite(labelMaterials.country(datum.label!).clone())
         const sw = 10
         const sh = 1.5
         sprite.scale.set(0, 0, 1)
@@ -190,7 +187,7 @@ export default function GlobeScene<D = Record<string, unknown>>(
       const emoji = (typeof datum.icon === "string" ? datum.icon : null) ?? "📍"
       const group = new THREE.Group()
       const sprite = new THREE.Sprite(
-        createEmojiMaterial(emoji, emojiCache.current),
+        createEmojiMaterial(emoji, emojiCache.current).clone(),
       )
       const baseSize = iconSize
 
