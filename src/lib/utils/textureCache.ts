@@ -27,6 +27,7 @@ export function createEmojiMaterial(
     map: texture,
     transparent: true,
     depthWrite: false,
+    depthTest: false,
     sizeAttenuation: true,
   })
   cache.set(emoji, mat)
@@ -62,6 +63,7 @@ export function createTextMaterial(
     map: texture,
     transparent: true,
     depthWrite: false,
+    depthTest: false,
     sizeAttenuation: true,
   })
   cache.set(key, mat)
