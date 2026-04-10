@@ -1,0 +1,7 @@
+src/
+node_modules/
+*.config.ts
+*.config.js
+tsconfig*.json
+eslint.config.js
+.gitignore

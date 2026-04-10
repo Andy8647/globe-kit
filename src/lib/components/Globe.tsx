@@ -1,9 +1,51 @@
-import { useState, useCallback } from "react"
+import { memo, useState, useCallback, useEffect, useRef } from "react"
 import { Canvas } from "@react-three/fiber"
 import type { GlobeProps, GlobeTheme } from "../types"
 import { resolveTheme } from "../themes"
 import GlobeScene from "./GlobeScene"
 import Starfield from "./Starfield"
+
+type GlobeCanvasProps<D> = GlobeProps<D> & {
+  initialDistance: number
+  resolvedTheme: GlobeTheme
+  starfield: boolean
+  starfieldCount: number
+  onItemClick: (item: D, event: React.MouseEvent) => void
+  onItemHover: (item: D | null) => void
+}
+
+function GlobeCanvasInner<D = Record<string, unknown>>(
+  props: GlobeCanvasProps<D>,
+) {
+  const {
+    initialDistance,
+    resolvedTheme,
+    starfield,
+    starfieldCount,
+    onItemClick,
+    onItemHover,
+    ...sceneProps
+  } = props
+
+  return (
+    <Canvas
+      camera={{ position: [0, 0, initialDistance], fov: 50, near: 1, far: 2000 }}
+      style={{ width: "100%", height: "100%" }}
+    >
+      {starfield !== false && (
+        <Starfield count={starfieldCount} theme={resolvedTheme} />
+      )}
+      <GlobeScene
+        {...sceneProps}
+        onClick={onItemClick}
+        onHover={onItemHover}
+        resolvedTheme={resolvedTheme}
+      />
+    </Canvas>
+  )
+}
+
+const GlobeCanvas = memo(GlobeCanvasInner) as typeof GlobeCanvasInner
 
 export default function Globe<D = Record<string, unknown>>(props: GlobeProps<D>) {
   const resolvedTheme: GlobeTheme = resolveTheme(props.theme)
@@ -18,13 +60,25 @@ export default function Globe<D = Record<string, unknown>>(props: GlobeProps<D>)
 
   // Internal hover state for tooltip
   const [hoveredItem, setHoveredItem] = useState<D | null>(null)
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
+  const hoveredItemRef = useRef<D | null>(null)
+  const mousePosRef = useRef({ x: 0, y: 0 })
+  const tooltipRef = useRef<HTMLDivElement | null>(null)
 
   // Internal selection state for detailPanel (if user doesn't control it)
   const [internalSelected, setInternalSelected] = useState<D | null>(null)
 
+  const syncTooltipPosition = useCallback(() => {
+    const tooltipEl = tooltipRef.current
+    if (!tooltipEl) return
+
+    tooltipEl.style.left = `${mousePosRef.current.x + 16}px`
+    tooltipEl.style.top = `${mousePosRef.current.y - 10}px`
+  }, [])
+
   const handleHover = useCallback(
     (item: D | null) => {
+      if (hoveredItemRef.current === item) return
+      hoveredItemRef.current = item
       setHoveredItem(item)
       props.onHover?.(item)
     },
@@ -43,28 +97,32 @@ export default function Globe<D = Record<string, unknown>>(props: GlobeProps<D>)
     setInternalSelected(null)
   }, [])
 
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    mousePosRef.current = { x: e.clientX, y: e.clientY }
+    syncTooltipPosition()
+  }, [syncTooltipPosition])
+
+  useEffect(() => {
+    syncTooltipPosition()
+  }, [hoveredItem, syncTooltipPosition])
+
   // Determine which item to show in detail panel
   const detailItem = internalSelected
 
   return (
     <div
       style={{ width: "100%", height: "100%", background: resolvedTheme.background, position: "relative" }}
-      onMouseMove={(e) => setMousePos({ x: e.clientX, y: e.clientY })}
+      onMouseMove={handleMouseMove}
     >
-      <Canvas
-        camera={{ position: [0, 0, initialDistance], fov: 50, near: 1, far: 2000 }}
-        style={{ width: "100%", height: "100%" }}
-      >
-        {starfield !== false && (
-          <Starfield count={starfieldCount} theme={resolvedTheme} />
-        )}
-        <GlobeScene
-          {...props}
-          onClick={handleClick}
-          onHover={handleHover}
-          resolvedTheme={resolvedTheme}
-        />
-      </Canvas>
+      <GlobeCanvas
+        {...props}
+        initialDistance={initialDistance}
+        resolvedTheme={resolvedTheme}
+        starfield={starfield}
+        starfieldCount={starfieldCount}
+        onItemClick={handleClick}
+        onItemHover={handleHover}
+      />
 
       {/* UI overlay slots */}
       {props.header && (
@@ -82,10 +140,11 @@ export default function Globe<D = Record<string, unknown>>(props: GlobeProps<D>)
       {/* Tooltip follows cursor */}
       {tooltip && hoveredItem && (
         <div
+          ref={tooltipRef}
           style={{
             position: "fixed",
-            left: mousePos.x + 16,
-            top: mousePos.y - 10,
+            left: 0,
+            top: 0,
             zIndex: 300,
             display: "flex",
             alignItems: "center",

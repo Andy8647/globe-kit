@@ -120,12 +120,16 @@ export default function GlobeScene<D = Record<string, unknown>>(
 
   // ── Limb-fade helper ───────────────────────────────────────────
   const _spriteWorldPos = useMemo(() => new THREE.Vector3(), [])
+  const _cameraWorldPos = useMemo(() => new THREE.Vector3(), [])
   const limbFade = useCallback(
     (sprite: THREE.Object3D, cam: THREE.Camera): number => {
+      sprite.updateWorldMatrix(true, false)
+      cam.updateWorldMatrix(true, false)
       sprite.getWorldPosition(_spriteWorldPos)
-      return computeLimbFade(_spriteWorldPos, cam.position)
+      cam.getWorldPosition(_cameraWorldPos)
+      return computeLimbFade(_spriteWorldPos, _cameraWorldPos)
     },
-    [_spriteWorldPos],
+    [_cameraWorldPos, _spriteWorldPos],
   )
 
   // ── Build 3D objects ───────────────────────────────────────────
@@ -190,6 +194,7 @@ export default function GlobeScene<D = Record<string, unknown>>(
         createEmojiMaterial(emoji, emojiCache.current).clone(),
       )
       const baseSize = iconSize
+      let currentOpacity = 0
 
       const phase = hashPhase(datum.id ?? emoji)
       const delay =
@@ -199,6 +204,8 @@ export default function GlobeScene<D = Record<string, unknown>>(
       const sproutDuration = entrance === "none" ? 0 : 0.7
 
       sprite.scale.set(0, 0, 1)
+      group.renderOrder = 10
+      sprite.renderOrder = 10
 
       sprite.onBeforeRender = (_r, _s, cam) => {
         const now = performance.now()
@@ -229,8 +236,10 @@ export default function GlobeScene<D = Record<string, unknown>>(
             : baseSize
 
         const s = pulse * grow
+        const targetOpacity = fade * Math.min(progress, 1)
+        currentOpacity += (targetOpacity - currentOpacity) * 0.18
         sprite.scale.set(s, s, 1)
-        sprite.material.opacity = fade * Math.min(progress, 1)
+        sprite.material.opacity = currentOpacity
         sprite.position.y = (1 - grow) * -3 + bob
       }
 
