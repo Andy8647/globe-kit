@@ -93,6 +93,12 @@ export interface GlobeProps<D = Record<string, unknown>> {
   /** Rotate sensitivity. Default 0.25 */
   rotateSpeed?: number
 
+  /** Enable scroll-to-zoom. Default true */
+  enableZoom?: boolean
+
+  /** Enable drag-to-rotate. Default true */
+  enableRotate?: boolean
+
   // ── Appearance ─────────────────────────────────
 
   /** Built-in theme name or custom theme object */
