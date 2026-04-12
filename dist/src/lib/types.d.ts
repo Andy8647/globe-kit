@@ -62,6 +62,10 @@ export interface GlobeProps<D = Record<string, unknown>> {
     autoRotateSpeed?: number;
     /** Rotate sensitivity. Default 0.25 */
     rotateSpeed?: number;
+    /** Enable scroll-to-zoom. Default true */
+    enableZoom?: boolean;
+    /** Enable drag-to-rotate. Default true */
+    enableRotate?: boolean;
     /** Built-in theme name or custom theme object */
     theme?: string | GlobeTheme;
     /** Show starfield particles. Default true */

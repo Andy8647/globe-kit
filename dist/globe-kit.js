@@ -40909,17 +40909,17 @@ function JZ({ gridDeg: e, elevation: t = .08, color: n = "#585b70" }) {
 //#endregion
 //#region src/lib/components/GlobeScene.tsx
 function YZ(e) {
-	let { data: t, lat: n, lng: a, icon: l, id: m, gridSize: h = 5, gridElevation: g = .06, iconElevation: _ = .005, iconSize: v = 7, minDistance: y = 200, maxDistance: b = 500, autoRotate: x = !0, autoRotateSpeed: S = .3, rotateSpeed: C = .25, entrance: w = "sprout", entranceDuration: T = 2.5, entranceStagger: E = 2, selectedId: D, onClick: O, onHover: k, labels: A, customLabels: j, bumpMap: M = !0, atmosphereAltitude: ee = .18, resolvedTheme: te } = e, ne = s(void 0), re = s(null), { camera: ie } = d(), [ae, oe] = c(x), se = r(() => oe(!1), []), [ce, le] = c();
+	let { data: t, lat: n, lng: a, icon: l, id: m, gridSize: h = 5, gridElevation: g = .06, iconElevation: _ = .005, iconSize: v = 7, minDistance: y = 200, maxDistance: b = 500, autoRotate: x = !0, autoRotateSpeed: S = .3, rotateSpeed: C = .25, enableZoom: w = !0, enableRotate: T = !0, entrance: E = "sprout", entranceDuration: D = 2.5, entranceStagger: O = 2, selectedId: k, onClick: A, onHover: j, labels: M, customLabels: ee, bumpMap: te = !0, atmosphereAltitude: ne = .18, resolvedTheme: re } = e, ie = s(void 0), ae = s(null), { camera: oe } = d(), [se, ce] = c(x), le = r(() => ce(!1), []), [ue, de] = c();
 	i(() => {
-		jZ(te).then((e) => {
-			le(new p.MeshStandardMaterial({
+		jZ(re).then((e) => {
+			de(new p.MeshStandardMaterial({
 				map: e,
 				roughness: 1,
 				metalness: 0
 			}));
 		});
-	}, [te]);
-	let ue = o(() => {
+	}, [re]);
+	let fe = o(() => {
 		let e = (e) => AZ(n, e), r = (e) => AZ(a, e), i = h > 0 ? PZ(t, e, r, (e) => m ? AZ(m, e) : String(AZ(n, e)), h) : null, o = t.map((t) => {
 			let n = i?.get(t) ?? [e(t), r(t)];
 			return {
@@ -40930,11 +40930,11 @@ function YZ(e) {
 				icon: l ? AZ(l, t) : void 0,
 				id: m ? AZ(m, t) : void 0
 			};
-		}), s = KZ(typeof A == "boolean" ? {
-			continents: A,
-			countries: A,
-			oceans: A
-		} : A ?? {}, j);
+		}), s = KZ(typeof M == "boolean" ? {
+			continents: M,
+			countries: M,
+			oceans: M
+		} : M ?? {}, ee);
 		return [...o, ...s];
 	}, [
 		t,
@@ -40943,120 +40943,122 @@ function YZ(e) {
 		l,
 		m,
 		h,
-		A,
-		j
-	]), de = s(/* @__PURE__ */ new Map()), fe = qZ(te), pe = s(performance.now()), me = o(() => new p.Vector3(), []), he = o(() => new p.Vector3(), []), ge = r((e, t) => (e.updateWorldMatrix(!0, !1), t.updateWorldMatrix(!0, !1), e.getWorldPosition(me), t.getWorldPosition(he), HZ(me, he)), [he, me]), _e = r((e) => {
-		let t = e, n = pe.current;
+		M,
+		ee
+	]), pe = s(/* @__PURE__ */ new Map()), me = qZ(re), he = s(performance.now()), ge = o(() => new p.Vector3(), []), _e = o(() => new p.Vector3(), []), ve = r((e, t) => (e.updateWorldMatrix(!0, !1), t.updateWorldMatrix(!0, !1), e.getWorldPosition(ge), t.getWorldPosition(_e), HZ(ge, _e)), [_e, ge]), ye = r((e) => {
+		let t = e, n = he.current;
 		if (t.type === "ocean") {
-			let e = new p.Sprite(fe.ocean(t.label).clone());
+			let e = new p.Sprite(me.ocean(t.label).clone());
 			e.scale.set(0, 0, 1);
 			let r = 1.8 + Math.random() * .6;
 			return e.onBeforeRender = (t, i, a) => {
-				let o = zZ(n, r, .8), s = RZ(o), c = ge(e, a);
+				let o = zZ(n, r, .8), s = RZ(o), c = ve(e, a);
 				e.scale.set(18 * s, 2.2 * s, 1), e.material.opacity = o * c;
 			}, e;
 		}
 		if (t.type === "continent") {
-			let e = new p.Sprite(fe.continent(t.label).clone());
+			let e = new p.Sprite(me.continent(t.label).clone());
 			e.scale.set(0, 0, 1);
 			let r = 2 + Math.random() * .5;
 			return e.onBeforeRender = (t, i, a) => {
-				let o = zZ(n, r, 1), s = ge(e, a);
+				let o = zZ(n, r, 1), s = ve(e, a);
 				e.scale.set(35 * o, 4.5 * o, 1), e.material.opacity = o * .22 * s;
 			}, e;
 		}
 		if (t.type === "country") {
-			let e = new p.Sprite(fe.country(t.label).clone());
+			let e = new p.Sprite(me.country(t.label).clone());
 			e.scale.set(0, 0, 1);
 			let r = 2.2 + Math.random() * .8;
 			return e.onBeforeRender = (t, i, a) => {
-				let o = zZ(n, r, .6), s = ge(e, a);
+				let o = zZ(n, r, .6), s = ve(e, a);
 				e.scale.set(10 * o, 1.5 * o, 1), e.material.opacity = o * .4 * s;
 			}, e;
 		}
-		let r = (typeof t.icon == "string" ? t.icon : null) ?? "📍", i = new p.Group(), a = new p.Sprite(MZ(r, de.current).clone()), o = v, s = 0, c = LZ(t.id ?? r), l = w === "none" ? 0 : .3 + c / (Math.PI * 2) * E, u = w === "none" ? 0 : .7;
+		let r = (typeof t.icon == "string" ? t.icon : null) ?? "📍", i = new p.Group(), a = new p.Sprite(MZ(r, pe.current).clone()), o = v, s = 0, c = LZ(t.id ?? r), l = E === "none" ? 0 : .3 + c / (Math.PI * 2) * O, u = E === "none" ? 0 : .7;
 		return a.scale.set(0, 0, 1), i.renderOrder = 10, a.renderOrder = 10, a.onBeforeRender = (e, t, r) => {
 			let d = performance.now() * .001, f = u > 0 ? zZ(n, l, u) : 1, p;
-			p = w === "sprout" ? RZ(f) : w === "fade" ? f : w === "scatter" ? RZ(f) : 1;
-			let m = ge(i, r), h = f >= 1 ? Math.sin(d * 1.2 + c) * .4 : 0, g = (f >= 1 ? o + Math.sin(d * 2 + c) * .3 : o) * p, _ = m * Math.min(f, 1);
+			p = E === "sprout" ? RZ(f) : E === "fade" ? f : E === "scatter" ? RZ(f) : 1;
+			let m = ve(i, r), h = f >= 1 ? Math.sin(d * 1.2 + c) * .4 : 0, g = (f >= 1 ? o + Math.sin(d * 2 + c) * .3 : o) * p, _ = m * Math.min(f, 1);
 			s += (_ - s) * .18, a.scale.set(g, g, 1), a.material.opacity = s, a.position.y = (1 - p) * -3 + h;
 		}, i.add(a), i;
 	}, [
-		w,
 		E,
+		O,
 		v,
-		fe,
-		ge
-	]), ve = r((e) => {
+		me,
+		ve
+	]), be = r((e) => {
 		let t = e.type;
 		return t === "ocean" ? .008 : t === "continent" ? .003 : t === "country" ? .006 : _;
-	}, [_]), ye = r((e, t, n) => {
-		if (!t || !O) return;
+	}, [_]), xe = r((e, t, n) => {
+		if (!t || !A) return;
 		let r = t;
-		r.type === "item" && r.originalItem && O(r.originalItem, n);
-	}, [O]), be = r((e, t) => {
+		r.type === "item" && r.originalItem && A(r.originalItem, n);
+	}, [A]), Se = r((e, t) => {
 		let n = t, r = n?.type === "item";
-		document.body.style.cursor = r ? "pointer" : "", k?.(r && n?.originalItem ? n.originalItem : null);
-	}, [k]), xe = s(null);
+		document.body.style.cursor = r ? "pointer" : "", j?.(r && n?.originalItem ? n.originalItem : null);
+	}, [j]), Ce = s(null);
 	return i(() => {
-		if (!D) return;
-		let e = ue.find((e) => e.type === "item" && e.id === D);
+		if (!k) return;
+		let e = fe.find((e) => e.type === "item" && e.id === k);
 		if (!e) return;
-		let t = Math.min(ie.position.length(), 220), [n, r, i] = FZ(e.lat, e.lng, t);
-		xe.current = {
-			start: ie.position.clone(),
+		let t = Math.min(oe.position.length(), 220), [n, r, i] = FZ(e.lat, e.lng, t);
+		Ce.current = {
+			start: oe.position.clone(),
 			end: new p.Vector3(n, r, i),
 			startTime: performance.now(),
 			duration: 1500
 		};
 	}, [
-		D,
-		ue,
-		ie
+		k,
+		fe,
+		oe
 	]), u(() => {
-		let e = xe.current;
+		let e = Ce.current;
 		if (!e) return;
 		let t = performance.now() - e.startTime, n = Math.min(t / e.duration, 1);
-		ie.position.lerpVectors(e.start, e.end, IZ(n)), ie.lookAt(0, 0, 0), re.current && (re.current.target.set(0, 0, 0), re.current.update()), n >= 1 && (xe.current = null);
+		oe.position.lerpVectors(e.start, e.end, IZ(n)), oe.lookAt(0, 0, 0), ae.current && (ae.current.target.set(0, 0, 0), ae.current.update()), n >= 1 && (Ce.current = null);
 	}), /* @__PURE__ */ Le(Fe, { children: [
 		/* @__PURE__ */ Ie(kZ, {
-			ref: ne,
+			ref: ie,
 			showGlobe: !0,
-			...ce ? { globeMaterial: ce } : {},
-			bumpImageUrl: M ? "//unpkg.com/three-globe/example/img/earth-topology.png" : void 0,
+			...ue ? { globeMaterial: ue } : {},
+			bumpImageUrl: te ? "//unpkg.com/three-globe/example/img/earth-topology.png" : void 0,
 			showAtmosphere: !0,
-			atmosphereColor: te.atmosphere,
-			atmosphereAltitude: ee,
+			atmosphereColor: re.atmosphere,
+			atmosphereAltitude: ne,
 			showGraticules: !1,
-			objectsData: ue,
+			objectsData: fe,
 			objectLat: "lat",
 			objectLng: "lng",
-			objectAltitude: ve,
-			objectThreeObject: _e,
-			onClick: ye,
-			onHover: be
+			objectAltitude: be,
+			objectThreeObject: ye,
+			onClick: xe,
+			onHover: Se
 		}),
 		/* @__PURE__ */ Ie(JZ, {
 			gridDeg: h,
 			elevation: g,
-			color: te.grid
+			color: re.grid
 		}),
 		/* @__PURE__ */ Ie(f, {
-			ref: re,
-			autoRotate: ae,
+			ref: ae,
+			autoRotate: se,
 			autoRotateSpeed: S,
 			enablePan: !1,
+			enableZoom: w,
+			enableRotate: T,
 			minDistance: y,
 			maxDistance: b,
 			rotateSpeed: C,
 			zoomSpeed: .6,
 			enableDamping: !0,
 			dampingFactor: .08,
-			onStart: se
+			onStart: le
 		}),
 		/* @__PURE__ */ Ie("ambientLight", {
 			intensity: 1.6,
-			color: te.text
+			color: re.text
 		}),
 		/* @__PURE__ */ Ie("directionalLight", {
 			position: [
@@ -41065,7 +41067,7 @@ function YZ(e) {
 				100
 			],
 			intensity: .5,
-			color: te.text
+			color: re.text
 		})
 	] });
 }
